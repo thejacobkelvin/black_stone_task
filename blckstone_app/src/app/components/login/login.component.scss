@@ -1,0 +1,490 @@
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+// Background Animation
+.background-animation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.floating-shapes {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.shape {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  animation: float 20s infinite ease-in-out;
+  
+  &.shape-1 {
+    width: 100px;
+    height: 100px;
+    top: 20%;
+    left: 10%;
+    animation-delay: 0s;
+  }
+  
+  &.shape-2 {
+    width: 150px;
+    height: 150px;
+    top: 60%;
+    right: 15%;
+    animation-delay: 5s;
+  }
+  
+  &.shape-3 {
+    width: 80px;
+    height: 80px;
+    bottom: 20%;
+    left: 20%;
+    animation-delay: 10s;
+  }
+  
+  &.shape-4 {
+    width: 120px;
+    height: 120px;
+    top: 10%;
+    right: 25%;
+    animation-delay: 15s;
+  }
+}
+
+@keyframes float {
+  0%, 100% { 
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 0.7;
+  }
+  25% { 
+    transform: translateY(-20px) rotate(90deg) scale(1.1);
+    opacity: 0.4;
+  }
+  50% { 
+    transform: translateY(-10px) rotate(180deg) scale(0.9);
+    opacity: 0.8;
+  }
+  75% { 
+    transform: translateY(-30px) rotate(270deg) scale(1.05);
+    opacity: 0.5;
+  }
+}
+
+// Main Login Wrapper
+.login-wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 450px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+// Login Card
+.login-card {
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.95);
+  transition: all 0.3s ease;
+  
+  &.loading {
+    pointer-events: none;
+    opacity: 0.8;
+  }
+  
+  &:hover {
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+    transform: translateY(-5px);
+  }
+}
+
+// Header Section
+.login-header {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #667eea;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.title-section {
+  text-align: center;
+  
+  .mat-mdc-card-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+  }
+  
+  .mat-mdc-card-subtitle {
+    font-size: 14px;
+    color: #666;
+  }
+}
+
+// Form Styles
+.login-content {
+  padding: 0;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.form-options {
+  margin-bottom: 24px;
+  
+  .mat-mdc-checkbox {
+    font-size: 14px;
+  }
+}
+
+// Login Button
+.login-button {
+  height: 48px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  
+  .mat-icon {
+    margin-right: 8px;
+    
+    &.spinning {
+      animation: spin 1s linear infinite;
+    }
+  }
+  
+  &:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(103, 126, 234, 0.4);
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// Error Alert
+.error-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #ffebee;
+  border: 1px solid #ffcdd2;
+  border-radius: 8px;
+  color: #c62828;
+  font-size: 14px;
+  margin-bottom: 20px;
+  
+  .mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// Role Options
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  
+  .mat-icon {
+    color: #667eea;
+  }
+  
+  .role-info {
+    display: flex;
+    flex-direction: column;
+    
+    .role-title {
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    .role-desc {
+      font-size: 12px;
+      color: #666;
+    }
+  }
+}
+
+// Quick Login Section
+.quick-login-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.divider {
+  text-align: center;
+  position: relative;
+  margin-bottom: 20px;
+  
+  span {
+    background: white;
+    padding: 0 16px;
+    color: #666;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e0e0e0;
+    z-index: -1;
+  }
+}
+
+.demo-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-button {
+  height: auto;
+  padding: 12px 16px;
+  border-radius: 8px;
+  
+  &:hover {
+    background-color: rgba(103, 126, 234, 0.04);
+    border-color: #667eea;
+  }
+}
+
+.demo-button-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  
+  .mat-icon {
+    color: #667eea;
+    font-size: 20px;
+  }
+  
+  .demo-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    
+    .demo-role {
+      font-weight: 500;
+      font-size: 14px;
+      color: #333;
+    }
+    
+    .demo-desc {
+      font-size: 12px;
+      color: #666;
+    }
+  }
+}
+
+// Demo Info Card
+.demo-info-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  
+  .mat-mdc-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    .mat-mdc-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      color: #333;
+    }
+  }
+  
+  .toggle-button {
+    margin-left: auto;
+  }
+}
+
+.demo-roles {
+  margin-bottom: 24px;
+}
+
+.demo-role-item {
+  margin-bottom: 16px;
+  
+  .role-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    
+    .mat-icon {
+      font-size: 18px;
+      
+      &.role-icon-manager { color: #e91e63; }
+      &.role-icon-developer { color: #2196f3; }
+      &.role-icon-user { color: #4caf50; }
+    }
+  }
+  
+  p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-left: 26px;
+  }
+}
+
+.demo-features {
+  h4 {
+    color: #333;
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+  
+  ul {
+    margin: 0;
+    padding-left: 20px;
+    
+    li {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+  }
+}
+
+// Floating Action Button
+.info-toggle-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10;
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .login-container {
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 40px;
+  }
+  
+  .login-wrapper {
+    max-width: 100%;
+  }
+  
+  .login-card {
+    padding: 24px;
+  }
+  
+  .logo-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+  
+  .title-section .mat-mdc-card-title {
+    font-size: 20px;
+  }
+  
+  .info-toggle-fab {
+    bottom: 16px;
+    right: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 20px;
+    margin: 0 8px;
+  }
+  
+  .demo-info-card {
+    margin: 0 8px;
+  }
+}
+
+// Animation for card entrance
+.login-card {
+  animation: slideInUp 0.6s ease-out;
+}
+
+.demo-info-card {
+  animation: slideInUp 0.8s ease-out;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Focus and accessibility improvements
+.mat-mdc-form-field {
+  &.mat-focused {
+    .mat-mdc-form-field-outline {
+      border-color: #667eea;
+    }
+  }
+}
+
+.mat-mdc-button:focus {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}

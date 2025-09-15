@@ -1,0 +1,188 @@
+<div class="login-container">
+    <!-- Background Animation -->
+    <div class="background-animation">
+      <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+      </div>
+    </div>
+  
+    <!-- Main Login Card -->
+    <div class="login-wrapper">
+      <mat-card class="login-card" [class.loading]="isLoading">
+        <!-- Header Section -->
+        <mat-card-header class="login-header">
+          <div class="logo-section">
+            <mat-icon class="logo-icon">task_alt</mat-icon>
+            <div class="title-section">
+              <mat-card-title>Task Management System</mat-card-title>
+              <mat-card-subtitle>Streamline your workflow</mat-card-subtitle>
+            </div>
+          </div>
+        </mat-card-header>
+        
+        <!-- Login Form -->
+        <mat-card-content class="login-content">
+          <!-- Error Alert -->
+          <div class="error-alert" *ngIf="loginError">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ loginError }}</span>
+          </div>
+  
+          <form [formGroup]="loginForm" (ngSubmit)="onLogin()" novalidate>
+            <!-- Email Field -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email Address</mat-label>
+              <input 
+                matInput 
+                type="email" 
+                formControlName="email" 
+                placeholder="Enter your work email"
+                autocomplete="email">
+              <mat-icon matSuffix>email</mat-icon>
+              <mat-error *ngIf="hasError('email', 'required')">
+                Email is required
+              </mat-error>
+              <mat-error *ngIf="hasError('email', 'email')">
+                Please enter a valid email address
+              </mat-error>
+            </mat-form-field>
+  
+            <!-- Role Selection -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Select Your Role</mat-label>
+              <mat-select formControlName="role" (selectionChange)="onRoleChange()">
+                <mat-option value="manager">
+                  <div class="role-option">
+                    <mat-icon>supervisor_account</mat-icon>
+                    <div class="role-info">
+                      <span class="role-title">Manager</span>
+                      <span class="role-desc">Full team oversight</span>
+                    </div>
+                  </div>
+                </mat-option>
+                <mat-option value="developer">
+                  <div class="role-option">
+                    <mat-icon>code</mat-icon>
+                    <div class="role-info">
+                      <span class="role-title">Developer / IT Team</span>
+                      <span class="role-desc">Technical task execution</span>
+                    </div>
+                  </div>
+                </mat-option>
+                <mat-option value="user">
+                  <div class="role-option">
+                    <mat-icon>person</mat-icon>
+                    <div class="role-info">
+                      <span class="role-title">End User</span>
+                      <span class="role-desc">Task requestor</span>
+                    </div>
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix>badge</mat-icon>
+              <mat-error *ngIf="hasError('role', 'required')">
+                Please select your role
+              </mat-error>
+            </mat-form-field>
+  
+            <!-- Remember Me -->
+            <div class="form-options">
+              <mat-checkbox formControlName="rememberMe">
+                Remember me on this device
+              </mat-checkbox>
+            </div>
+  
+            <!-- Login Button -->
+            <button 
+              mat-raised-button 
+              color="primary" 
+              type="submit" 
+              class="login-button full-width"
+              [disabled]="loginForm.invalid || isLoading">
+              <mat-icon *ngIf="isLoading" class="spinning">sync</mat-icon>
+              <mat-icon *ngIf="!isLoading">login</mat-icon>
+              {{ isLoading ? 'Signing In...' : 'Sign In' }}
+            </button>
+          </form>
+  
+          <!-- Quick Login Section -->
+          <div class="quick-login-section" *ngIf="showDemoInfo">
+            <div class="divider">
+              <span>Quick Demo Login</span>
+            </div>
+            
+            <div class="demo-buttons">
+              <button 
+                *ngFor="let user of demoUsers" 
+                mat-stroked-button 
+                class="demo-button"
+                (click)="quickLogin(user)"
+                [disabled]="isLoading">
+                <div class="demo-button-content">
+                  <mat-icon>{{ user.role === 'manager' ? 'supervisor_account' : 
+                              user.role === 'developer' ? 'code' : 'person' }}</mat-icon>
+                  <div class="demo-text">
+                    <span class="demo-role">{{ user.name }}</span>
+                    <span class="demo-desc">{{ user.role | titlecase }}</span>
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+  
+      <!-- Demo Information Card -->
+      <mat-card class="demo-info-card" *ngIf="showDemoInfo">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>info</mat-icon>
+            Demo Information
+          </mat-card-title>
+          <button mat-icon-button (click)="toggleDemoInfo()" class="toggle-button">
+            <mat-icon>{{ showDemoInfo ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</mat-icon>
+          </button>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <div class="demo-roles">
+            <div class="demo-role-item" *ngFor="let user of demoUsers">
+              <div class="role-header">
+                <mat-icon [class]="'role-icon-' + user.role">
+                  {{ user.role === 'manager' ? 'supervisor_account' : 
+                     user.role === 'developer' ? 'code' : 'person' }}
+                </mat-icon>
+                <strong>{{ user.role | titlecase }}</strong>
+              </div>
+              <p>{{ user.description }}</p>
+            </div>
+          </div>
+          
+          <div class="demo-features">
+            <h4>Application Features:</h4>
+            <ul>
+              <li>Real-time task updates</li>
+              <li>Advanced filtering and search</li>
+              <li>Work time tracking</li>
+              <li>Role-based access control</li>
+              <li>Mobile responsive design</li>
+            </ul>
+          </div>
+        </mat-card-content>
+      </mat-card>
+  
+      <!-- Toggle Demo Info Button (when collapsed) -->
+      <button 
+        mat-fab 
+        color="accent" 
+        class="info-toggle-fab" 
+        *ngIf="!showDemoInfo"
+        (click)="toggleDemoInfo()"
+        matTooltip="Show Demo Information">
+        <mat-icon>info</mat-icon>
+      </button>
+    </div>
+  </div>

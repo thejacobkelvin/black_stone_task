@@ -1,0 +1,608 @@
+@import '@angular/material/theming';
+
+.dashboard-container {
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  display: flex;
+  flex-direction: column;
+  
+  &.mobile {
+    .dashboard-content {
+      padding: 16px;
+    }
+  }
+}
+
+// Header Styles
+.dashboard-header {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  z-index: 10;
+  position: sticky;
+  top: 0;
+}
+
+.main-toolbar {
+  height: 64px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  
+  .toolbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    
+    .brand-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+    
+    .brand-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+  }
+  
+  .toolbar-nav {
+    margin-left: 32px;
+    
+    .nav-item {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      font-weight: 500;
+    }
+  }
+  
+  .toolbar-spacer {
+    flex: 1 1 auto;
+  }
+  
+  .quick-actions {
+    display: flex;
+    gap: 4px;
+    margin-right: 16px;
+    
+    button {
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+  
+  .user-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      
+      .welcome-text {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      
+      .user-role {
+        font-size: 12px;
+        opacity: 0.8;
+        text-transform: capitalize;
+      }
+    }
+    
+    .user-menu-trigger {
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+  
+  .mobile-menu-toggle {
+    margin-right: 8px;
+  }
+}
+
+// User Menu Styles
+.user-menu-header {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  margin: -8px -8px 8px -8px;
+  
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    .mat-icon {
+      font-size: 20px;
+    }
+  }
+  
+  .user-details {
+    display: flex;
+    flex-direction: column;
+    
+    .user-name {
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    .user-email {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+  }
+}
+
+// Main Content Styles
+.dashboard-content {
+  flex: 1;
+  padding: 24px;
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  gap: 16px;
+  
+  span {
+    font-size: 14px;
+    color: #666;
+  }
+}
+
+// Status Cards Section
+.status-cards-section {
+  margin-bottom: 32px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  
+  .section-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+  }
+  
+  .task-summary {
+    .summary-text {
+      font-size: 14px;
+      color: #666;
+      background: rgba(103, 126, 234, 0.1);
+      padding: 6px 12px;
+      border-radius: 16px;
+    }
+  }
+}
+
+.status-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+}
+
+// Filters Section
+.filters-section {
+  margin-bottom: 32px;
+}
+
+.filters-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border: 1px solid #e0e0e0;
+}
+
+.primary-search {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+  
+  .search-field {
+    flex: 1;
+    min-width: 300px;
+    
+    .mat-mdc-form-field-outline {
+      border-radius: 8px;
+    }
+  }
+  
+  .advanced-filters-toggle {
+    height: 48px;
+    border-radius: 8px;
+    font-weight: 500;
+    
+    .mat-icon {
+      margin-right: 8px;
+    }
+  }
+}
+
+.advanced-filters {
+  border-top: 1px solid #e0e0e0;
+  padding-top: 20px;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 300px;
+    padding-top: 20px;
+  }
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+  
+  span {
+    font-size: 14px;
+  }
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.active-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  
+  .active-filters-label {
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  
+  .mat-mdc-chip {
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    
+    .mat-mdc-chip-avatar {
+      .mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+    
+    .mat-mdc-chip-remove {
+      .mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        opacity: 0.8;
+        
+        &:hover {
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
+
+// Task Grid Section
+.task-grid-section {
+  margin-bottom: 32px;
+}
+
+.task-grid-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border: 1px solid #e0e0e0;
+  overflow: hidden;
+  
+  .mat-mdc-card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #e0e0e0;
+    padding: 20px 24px;
+    
+    .mat-mdc-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+      
+      .mat-icon {
+        color: #667eea;
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+    
+    .grid-actions {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+      
+      button {
+        &:hover {
+          background: rgba(103, 126, 234, 0.1);
+        }
+      }
+    }
+  }
+  
+  .task-grid-content {
+    padding: 0;
+  }
+}
+
+// Mobile Styles
+.mobile-fab-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  
+  .mobile-actions-fab {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 8px 25px rgba(103, 126, 234, 0.4);
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(103, 126, 234, 0.5);
+    }
+    
+    .mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 1200px) {
+  .dashboard-content {
+    max-width: 100%;
+    padding: 20px;
+  }
+  
+  .status-cards-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-content {
+    padding: 16px;
+  }
+  
+  .main-toolbar {
+    height: 56px;
+    
+    .toolbar-brand {
+      .brand-title {
+        font-size: 18px;
+      }
+    }
+    
+    .toolbar-nav {
+      display: none;
+    }
+    
+    .user-info {
+      display: none;
+    }
+  }
+  
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    
+    .section-title {
+      font-size: 20px;
+    }
+  }
+  
+  .primary-search {
+    flex-direction: column;
+    align-items: stretch;
+    
+    .search-field {
+      min-width: unset;
+    }
+    
+    .advanced-filters-toggle {
+      height: 44px;
+      justify-content: center;
+    }
+  }
+  
+  .status-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .mobile-fab-container {
+    bottom: 16px;
+    right: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-content {
+    padding: 12px;
+  }
+  
+  .filters-card,
+  .task-grid-card {
+    margin: 0 -4px;
+  }
+  
+  .task-grid-card .mat-mdc-card-header {
+    padding: 16px;
+    
+    .mat-mdc-card-title {
+      font-size: 16px;
+    }
+  }
+}
+
+// Dark Theme Support (Optional)
+.dashboard-container.dark-theme {
+  background-color: #121212;
+  color: #ffffff;
+  
+  .main-toolbar {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  }
+  
+  .filters-card,
+  .task-grid-card {
+    background-color: #1e1e1e;
+    border-color: #333;
+    color: #ffffff;
+  }
+  
+  .section-title {
+    color: #ffffff;
+  }
+  
+  .loading-overlay {
+    background: rgba(18, 18, 18, 0.8);
+    color: #ffffff;
+  }
+}
+
+// High Contrast Support
+@media (prefers-contrast: high) {
+  .dashboard-container {
+    background-color: #ffffff;
+  }
+  
+  .main-toolbar {
+    background: #000000;
+    border-bottom: 2px solid #000000;
+  }
+  
+  .filters-card,
+  .task-grid-card {
+    border: 2px solid #000000;
+  }
+  
+  .section-title {
+    color: #000000;
+  }
+}
+
+// Reduced Motion Support
+@media (prefers-reduced-motion: reduce) {
+  .advanced-filters {
+    animation: none;
+  }
+  
+  .mobile-actions-fab:hover {
+    transform: none;
+  }
+  
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+// Print Styles
+@media print {
+  .dashboard-header,
+  .mobile-fab-container,
+  .quick-actions,
+  .user-section {
+    display: none;
+  }
+  
+  .dashboard-container {
+    background: white;
+  }
+  
+  .filters-card,
+  .task-grid-card {
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+}

@@ -1,0 +1,16 @@
+<div class="app-container" [class.login-page]="isLoginPage">
+  <!-- Global Loading Indicator (can be implemented later) -->
+  <!-- <div class="loading-overlay" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+  </div> -->
+
+  <!-- Main Content Area -->
+  <div class="main-content" [class.authenticated]="isAuthenticated$ | async">
+    <router-outlet></router-outlet>
+  </div>
+
+  <!-- Global Notifications/Toasts (can be implemented later) -->
+  <!-- <div class="notifications-container">
+    <app-notification-toast></app-notification-toast>
+  </div> -->
+</div>

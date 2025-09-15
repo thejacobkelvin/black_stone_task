@@ -1,0 +1,271 @@
+<div class="dashboard-container" [class.mobile]="(isMobile$ | async)?.matches">
+  
+  <!-- Header Section -->
+  <div class="dashboard-header">
+    <mat-toolbar class="main-toolbar" color="primary">
+      <!-- Logo and Title -->
+      <div class="toolbar-brand">
+        <mat-icon class="brand-icon">task_alt</mat-icon>
+        <span class="brand-title">Task Manager</span>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button mat-icon-button class="mobile-menu-toggle" 
+              *ngIf="(isMobile$ | async)?.matches"
+              (click)="toggleAdvancedFilters()">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <div class="toolbar-nav" *ngIf="!(isMobile$ | async)?.matches">
+        <span class="nav-item">Dashboard</span>
+      </div>
+
+      <!-- Spacer -->
+      <span class="toolbar-spacer"></span>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions" *ngIf="!(isMobile$ | async)?.matches">
+        <button *ngFor="let action of quickActions" 
+                mat-icon-button 
+                [color]="action.color"
+                [matTooltip]="action.label"
+                (click)="executeQuickAction(action.action)">
+          <mat-icon>{{action.icon}}</mat-icon>
+        </button>
+      </div>
+
+      <!-- User Menu -->
+      <div class="user-section" *ngIf="currentUser$ | async as user">
+        <div class="user-info" *ngIf="!(isMobile$ | async)?.matches">
+          <span class="welcome-text">{{getWelcomeMessage(user)}}</span>
+          <span class="user-role">{{user.role | titlecase}}</span>
+        </div>
+        
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" class="user-menu-trigger">
+          <mat-icon>account_circle</mat-icon>
+        </button>
+        
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="user-menu-header">
+            <div class="user-avatar">
+              <mat-icon>person</mat-icon>
+            </div>
+            <div class="user-details">
+              <span class="user-name">{{user.name}}</span>
+              <span class="user-email">{{user.email}}</span>
+            </div>
+          </div>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="refreshData()">
+            <mat-icon>refresh</mat-icon>
+            <span>Refresh Data</span>
+          </button>
+          <button mat-menu-item (click)="exportTasks()">
+            <mat-icon>file_download</mat-icon>
+            <span>Export Tasks</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      </div>
+    </mat-toolbar>
+  </div>
+
+  <!-- Main Content -->
+  <div class="dashboard-content">
+    
+    <!-- Loading Indicator -->
+    <div class="loading-overlay" *ngIf="isLoading">
+      <mat-spinner diameter="50"></mat-spinner>
+      <span>Loading dashboard...</span>
+    </div>
+
+    <!-- Status Cards Section -->
+    <div class="status-cards-section">
+      <div class="section-header">
+        <h2 class="section-title">Task Overview</h2>
+        <div class="task-summary">
+          <span class="summary-text">
+            Showing {{filteredTaskCount}} of {{totalTasks}} tasks
+          </span>
+        </div>
+      </div>
+      
+      <div class="status-cards-grid">
+        <!-- <app-task-card 
+          *ngFor="let card of statusCards; trackBy: trackByTitle" 
+          [title]="card.title"
+          [count]="card.count"
+          [color]="card.color"
+          [icon]="card.icon"
+          [trend]="card.trend"
+          [description]="card.description"
+          (cardClick)="onCardClick(card.filter)">
+        </app-task-card> -->
+      </div>
+    </div>
+
+    <!-- Search and Filters Section -->
+    <div class="filters-section">
+      <mat-card class="filters-card">
+        <mat-card-content>
+          
+          <!-- Primary Search Bar -->
+          <div class="primary-search">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Search tasks...</mat-label>
+              <input matInput 
+                     #searchInput
+                     placeholder="Search by ID, subject, developer, or responsible person" 
+                     [(ngModel)]="searchTerm"
+                     (input)="onSearchChange()">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+            
+            <button mat-raised-button 
+                    color="primary" 
+                    class="advanced-filters-toggle"
+                    (click)="toggleAdvancedFilters()">
+              <mat-icon>{{showAdvancedFilters ? 'expand_less' : 'expand_more'}}</mat-icon>
+              Advanced Filters
+            </button>
+          </div>
+
+          <!-- Advanced Filters -->
+          <div class="advanced-filters" 
+               *ngIf="showAdvancedFilters" 
+               [@slideInOut]>
+            
+            <div class="filters-grid">
+              <!-- Status Filter -->
+              <mat-form-field appearance="outline">
+                <mat-label>Status</mat-label>
+                <mat-select multiple [(ngModel)]="selectedStatuses" (selectionChange)="onStatusFilterChange()">
+                  <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+                    <div class="filter-option">
+                      <mat-icon [style.color]="status.color">{{status.icon}}</mat-icon>
+                      <span>{{status.label}}</span>
+                    </div>
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <!-- Priority Filter -->
+              <mat-form-field appearance="outline">
+                <mat-label>Priority</mat-label>
+                <mat-select multiple [(ngModel)]="selectedPriorities" (selectionChange)="onPriorityFilterChange()">
+                  <mat-option *ngFor="let priority of priorityOptions" [value]="priority.value">
+                    <div class="filter-option">
+                      <mat-icon [style.color]="priority.color">{{priority.icon}}</mat-icon>
+                      <span>{{priority.label}}</span>
+                    </div>
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <!-- Developer Filter -->
+              <mat-form-field appearance="outline">
+                <mat-label>Developer</mat-label>
+                <input matInput 
+                       placeholder="Filter by developer name" 
+                       [(ngModel)]="selectedDeveloper"
+                       (input)="onDeveloperFilterChange()">
+                <mat-icon matSuffix>code</mat-icon>
+              </mat-form-field>
+
+              <!-- Responsible Person Filter -->
+              <mat-form-field appearance="outline">
+                <mat-label>Responsible Person</mat-label>
+                <input matInput 
+                       placeholder="Filter by responsible person" 
+                       [(ngModel)]="selectedResponsible"
+                       (input)="onResponsibleFilterChange()">
+                <mat-icon matSuffix>person</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <!-- Filter Actions -->
+            <div class="filter-actions">
+              <button mat-stroked-button color="warn" (click)="clearAllFilters()">
+                <mat-icon>clear_all</mat-icon>
+                Clear All Filters
+              </button>
+              
+              <div class="active-filters" *ngIf="selectedStatuses.length > 0 || selectedPriorities.length > 0">
+                <span class="active-filters-label">Active filters:</span>
+                
+                <mat-chip-listbox class="filter-chips">
+                  <!-- <mat-chip *ngFor="let status of selectedStatuses" 
+                           [style.background-color]="getStatusColor(status)"
+                           [style.color]="'white'"
+                           removable
+                           (removed)="selectedStatuses = selectedStatuses.filter(s => s !== status); onStatusFilterChange()">
+                    <mat-icon matChipAvatar>{{getStatusIcon(status)}}</mat-icon>
+                    {{status}}
+                    <mat-icon matChipRemove>cancel</mat-icon>
+                  </mat-chip> -->
+                  
+                  <!-- <mat-chip *ngFor="let priority of selectedPriorities"
+                           [style.background-color]="getPriorityColor(priority)"
+                           [style.color]="'white'"
+                           removable
+                           (removed)="selectedPriorities = selectedPriorities.filter(p => p !== priority); onPriorityFilterChange()">
+                    <mat-icon matChipAvatar>{{getPriorityIcon(priority)}}</mat-icon>
+                    {{priority}}
+                    <mat-icon matChipRemove>cancel</mat-icon>
+                  </mat-chip> -->
+                </mat-chip-listbox>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Task Grid Section -->
+    <div class="task-grid-section">
+      <mat-card class="task-grid-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>list_alt</mat-icon>
+            Task List
+          </mat-card-title>
+          <div class="grid-actions">
+            <button mat-icon-button matTooltip="Refresh" (click)="refreshData()">
+              <mat-icon>refresh</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Export" (click)="exportTasks()">
+              <mat-icon>file_download</mat-icon>
+            </button>
+          </div>
+        </mat-card-header>
+        
+        <mat-card-content class="task-grid-content">
+          <app-task-grid></app-task-grid>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Mobile Quick Actions FAB -->
+    <div class="mobile-fab-container" *ngIf="(isMobile$ | async)?.matches">
+      <button mat-fab 
+              color="primary" 
+              [matMenuTriggerFor]="mobileActionsMenu"
+              class="mobile-actions-fab">
+        <mat-icon>add</mat-icon>
+      </button>
+      
+      <mat-menu #mobileActionsMenu="matMenu" yPosition="above">
+        <button mat-menu-item *ngFor="let action of quickActions" 
+                (click)="executeQuickAction(action.action)">
+          <mat-icon [color]="action.color">{{action.icon}}</mat-icon>
+          <span>{{action.label}}</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+</div>
