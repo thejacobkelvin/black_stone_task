@@ -1,0 +1,90 @@
+:host {
+    display: block;
+  }
+  
+  .task-card {
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    border-left: 5px solid;
+    border-radius: 8px !important;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  
+    &:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+  }
+  
+  .card-content {
+    display: flex;
+    align-items: center;
+    padding: 16px !important;
+  }
+  
+  .card-icon-container {
+    margin-right: 16px;
+    .card-icon {
+      font-size: 40px;
+      width: 40px;
+      height: 40px;
+    }
+  }
+  
+  .card-details {
+    flex-grow: 1;
+  }
+  
+  .card-title {
+    font-size: 14px;
+    color: #6c757d;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  
+  .card-count {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #343a40;
+  }
+  
+  .card-description {
+    font-size: 13px;
+    color: #adb5bd;
+  }
+  
+  .card-footer {
+    padding: 8px 16px;
+    background-color: #f8f9fa;
+  }
+  
+  .trend-indicator {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+  
+    &.positive-trend {
+      color: #28a745;
+    }
+  
+    &.negative-trend {
+      color: #dc3545;
+    }
+  
+    .trend-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      margin-right: 4px;
+    }
+  
+    .trend-value {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+  
+    .trend-text {
+      color: #6c757d;
+    }
+  }

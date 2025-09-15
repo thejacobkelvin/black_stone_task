@@ -1,1 +1,27 @@
-<p>task-card works!</p>
+<mat-card class="task-card" [style.border-left-color]="color" (click)="onCardClicked()">
+  
+    <mat-card-content class="card-content">
+      
+      <div class="card-icon-container">
+        <mat-icon class="card-icon" [style.color]="color">{{ icon }}</mat-icon>
+      </div>
+      
+      <div class="card-details">
+        <div class="card-title">{{ title }}</div>
+        <div class="card-count">{{ count }}</div>
+        <div class="card-description">{{ description }}</div>
+      </div>
+      
+    </mat-card-content>
+    
+    <mat-card-footer class="card-footer">
+      <div class="trend-indicator" [ngClass]="{'positive-trend': trend >= 0, 'negative-trend': trend < 0}">
+        <mat-icon class="trend-icon">
+          {{ trend >= 0 ? 'trending_up' : 'trending_down' }}
+        </mat-icon>
+        <span class="trend-value">{{ trend >= 0 ? '+' : '' }}{{ trend }}%</span>
+        <span class="trend-text">vs last period</span>
+      </div>
+    </mat-card-footer>
+  
+  </mat-card>
