@@ -1,1 +1,60 @@
-<p>task-detail-modal works!</p>
+<h2 mat-dialog-title>{{ isEditMode ? 'Edit Task #' + data.task?.id : 'Create New Task' }}</h2>
+
+<form [formGroup]="taskForm" (ngSubmit)="onSave()">
+  <mat-dialog-content class="mat-typography">
+    <div class="form-container">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Subject</mat-label>
+        <textarea matInput formControlName="subject" required cdkTextareaAutosize #autosize="cdkTextareaAutosize" cdkAutosizeMinRows="2"></textarea>
+        <mat-error *ngIf="taskForm.get('subject')?.hasError('required')">Subject is required.</mat-error>
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status" required>
+            <mat-option *ngFor="let status of statusOptions" [value]="status">{{ status }}</mat-option>
+          </mat-select>
+           <mat-error *ngIf="taskForm.get('status')?.hasError('required')">Status is required.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Priority</mat-label>
+          <mat-select formControlName="priority" required>
+            <mat-option *ngFor="let priority of priorityOptions" [value]="priority">{{ priority }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="taskForm.get('priority')?.hasError('required')">Priority is required.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Developer</mat-label>
+          <input matInput formControlName="developer" required>
+          <mat-error *ngIf="taskForm.get('developer')?.hasError('required')">Developer is required.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Responsible Person</mat-label>
+          <input matInput formControlName="responsible" required>
+          <mat-error *ngIf="taskForm.get('responsible')?.hasError('required')">Responsible is required.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Due Date</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="dueDate">
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="onCancel()">Cancel</button>
+    <button mat-raised-button color="primary" type="submit" [disabled]="taskForm.invalid">
+      <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+      <span>{{ isEditMode ? 'Save Changes' : 'Create Task' }}</span>
+    </button>
+  </mat-dialog-actions>
+</form>

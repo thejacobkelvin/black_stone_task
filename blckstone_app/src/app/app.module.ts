@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-
+import { AgGridModule } from 'ag-grid-angular';
 // Angular Material imports
   import { MatToolbarModule } from '@angular/material/toolbar';
   import { MatCardModule } from '@angular/material/card';
@@ -34,6 +34,7 @@ import { DashboardViewComponent } from './components/dashboard-view/dashboard-vi
 import { TaskCardComponent } from './components/task-card/task-card.component';
 import { TaskGridComponent } from './components/task-grid/task-grid.component';
 import { TaskDetailModalComponent } from './components/task-detail-modal/task-detail-modal.component';
+import {  EditButtonRenderer } from './components/edit-button/edit-button.component';
 
 @NgModule({
   declarations: [
@@ -42,7 +43,8 @@ import { TaskDetailModalComponent } from './components/task-detail-modal/task-de
     DashboardViewComponent,
     TaskCardComponent,
     TaskGridComponent,
-    TaskDetailModalComponent
+    TaskDetailModalComponent,
+    EditButtonRenderer
   ],
   imports: [
     BrowserModule,
@@ -69,7 +71,8 @@ import { TaskDetailModalComponent } from './components/task-detail-modal/task-de
     MatPaginatorModule,
     MatTooltipModule,   
     MatDividerModule,
-    MatCheckboxModule 
+    MatCheckboxModule ,
+    AgGridModule
   ],
   providers: [],
   bootstrap: [AppComponent]
