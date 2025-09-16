@@ -1,60 +1,414 @@
-<h2 mat-dialog-title>{{ isEditMode ? 'Edit Task #' + data.task?.id : 'Create New Task' }}</h2>
-
-<form [formGroup]="taskForm" (ngSubmit)="onSave()">
-  <mat-dialog-content class="mat-typography">
-    <div class="form-container">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Subject</mat-label>
-        <textarea matInput formControlName="subject" required cdkTextareaAutosize #autosize="cdkTextareaAutosize" cdkAutosizeMinRows="2"></textarea>
-        <mat-error *ngIf="taskForm.get('subject')?.hasError('required')">Subject is required.</mat-error>
-      </mat-form-field>
-
-      <div class="form-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Status</mat-label>
-          <mat-select formControlName="status" required>
-            <mat-option *ngFor="let status of statusOptions" [value]="status">{{ status }}</mat-option>
-          </mat-select>
-           <mat-error *ngIf="taskForm.get('status')?.hasError('required')">Status is required.</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Priority</mat-label>
-          <mat-select formControlName="priority" required>
-            <mat-option *ngFor="let priority of priorityOptions" [value]="priority">{{ priority }}</mat-option>
-          </mat-select>
-          <mat-error *ngIf="taskForm.get('priority')?.hasError('required')">Priority is required.</mat-error>
-        </mat-form-field>
+<div class="task-detail-modal">
+  <!-- Modal Header -->
+  <div class="modal-header">
+    <div class="header-content">
+      <div class="task-info">
+        <h2 mat-dialog-title class="modal-title">
+          <mat-icon class="title-icon">task</mat-icon>
+          Task #{{task?.id}}
+          <mat-chip *ngIf="task" 
+                   [style.background-color]="getStatusOption(task.status)?.color"
+                   [style.color]="'white'"
+                   class="status-chip">
+            <mat-icon matChipAvatar>{{getStatusOption(task.status)?.icon}}</mat-icon>
+            {{task.status}}
+          </mat-chip>
+        </h2>
+        <div class="task-meta" *ngIf="task">
+          <span class="meta-item">
+            <mat-icon>schedule</mat-icon>
+            Last updated: {{task.lastActivity}}
+          </span>
+          <span class="meta-item" *ngIf="task.dueDate">
+            <mat-icon>event</mat-icon>
+            Due: {{task.dueDate}}
+          </span>
+        </div>
       </div>
-
-      <div class="form-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Developer</mat-label>
-          <input matInput formControlName="developer" required>
-          <mat-error *ngIf="taskForm.get('developer')?.hasError('required')">Developer is required.</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Responsible Person</mat-label>
-          <input matInput formControlName="responsible" required>
-          <mat-error *ngIf="taskForm.get('responsible')?.hasError('required')">Responsible is required.</mat-error>
-        </mat-form-field>
-      </div>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Due Date</mat-label>
-        <input matInput [matDatepicker]="picker" formControlName="dueDate">
-        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-        <mat-datepicker #picker></mat-datepicker>
-      </mat-form-field>
     </div>
+    
+    <button mat-icon-button (click)="closeDialog()" class="close-button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading task details...</p>
+  </div>
+
+  <!-- Main Content -->
+  <mat-dialog-content class="modal-content" *ngIf="!isLoading && task">
+    
+    <!-- Progress Indicator -->
+    <div class="progress-section" *ngIf="task.estimatedHours && task.estimatedHours > 0">
+      <div class="progress-header">
+        <span class="progress-label">Work Progress</span>
+        <span class="progress-text">{{totalWorkHours}}h / {{task.estimatedHours}}h</span>
+      </div>
+      <mat-progress-bar 
+        mode="determinate" 
+        [value]="progressPercentage"
+        [color]="progressPercentage >= 100 ? 'accent' : 'primary'">
+      </mat-progress-bar>
+      <span class="progress-percentage">{{progressPercentage | number:'1.0-0'}}% Complete</span>
+    </div>
+
+    <!-- Task Form -->
+    <form [formGroup]="taskForm" (ngSubmit)="saveTask()">
+      <div class="form-sections">
+        
+        <!-- Basic Information Section -->
+        <mat-card class="form-section">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>info</mat-icon>
+              Basic Information
+            </mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div class="form-grid">
+              <!-- Subject -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Task Subject</mat-label>
+                <textarea matInput 
+                         formControlName="subject" 
+                         rows="2"
+                         placeholder="Enter task subject"
+                         maxlength="200"></textarea>
+                <mat-hint align="end">{{taskForm.get('subject')?.value?.length || 0}}/200</mat-hint>
+                <mat-error *ngIf="hasError(taskForm, 'subject')">
+                  {{getErrorMessage(taskForm, 'subject')}}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Status -->
+              <mat-form-field appearance="outline">
+                <mat-label>Status</mat-label>
+                <mat-select formControlName="status">
+                  <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+                    <div class="status-option">
+                      <mat-icon [style.color]="status.color">{{status.icon}}</mat-icon>
+                      <span>{{status.label}}</span>
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="hasError(taskForm, 'status')">
+                  {{getErrorMessage(taskForm, 'status')}}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Priority -->
+              <mat-form-field appearance="outline">
+                <mat-label>Priority</mat-label>
+                <mat-select formControlName="priority">
+                  <mat-option *ngFor="let priority of priorityOptions" [value]="priority.value">
+                    <div class="priority-option">
+                      <mat-chip [style.background-color]="priority.color" [style.color]="'white'">
+                        {{priority.label}}
+                      </mat-chip>
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="hasError(taskForm, 'priority')">
+                  {{getErrorMessage(taskForm, 'priority')}}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Due Date -->
+              <mat-form-field appearance="outline">
+                <mat-label>Due Date</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="dueDate">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+              </mat-form-field>
+
+              <!-- Responsible Person -->
+              <mat-form-field appearance="outline">
+                <mat-label>Responsible Person</mat-label>
+                <input matInput formControlName="responsible" placeholder="Enter responsible person name">
+                <mat-icon matSuffix>person</mat-icon>
+                <mat-error *ngIf="hasError(taskForm, 'responsible')">
+                  {{getErrorMessage(taskForm, 'responsible')}}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Developer -->
+              <mat-form-field appearance="outline">
+                <mat-label>Assigned Developer</mat-label>
+                <input matInput formControlName="developer" placeholder="Enter developer name">
+                <mat-icon matSuffix>code</mat-icon>
+                <mat-error *ngIf="hasError(taskForm, 'developer')">
+                  {{getErrorMessage(taskForm, 'developer')}}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Estimated Hours -->
+              <mat-form-field appearance="outline">
+                <mat-label>Estimated Hours</mat-label>
+                <input matInput type="number" formControlName="estimatedHours" min="0" max="1000" step="0.5">
+                <mat-icon matSuffix>schedule</mat-icon>
+                <mat-error *ngIf="hasError(taskForm, 'estimatedHours')">
+                  {{getErrorMessage(taskForm, 'estimatedHours')}}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Actual Hours (readonly) -->
+              <mat-form-field appearance="outline">
+                <mat-label>Actual Hours Logged</mat-label>
+                <input matInput [value]="totalWorkHours" readonly>
+                <mat-icon matSuffix>timer</mat-icon>
+              </mat-form-field>
+
+              <!-- Description -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Description</mat-label>
+                <textarea matInput 
+                         formControlName="description" 
+                         rows="3"
+                         placeholder="Enter detailed task description"
+                         maxlength="1000"
+                         #descriptionTextarea></textarea>
+                <mat-hint align="end">{{taskForm.get('description')?.value?.length || 0}}/1000</mat-hint>
+                <mat-error *ngIf="hasError(taskForm, 'description')">
+                  {{getErrorMessage(taskForm, 'description')}}
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Work Breakups Section -->
+        <mat-card class="form-section">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>work_history</mat-icon>
+              Work Logs
+              <mat-chip [matBadge]="task.workBreakups?.length || 0" matBadgeOverlap="false">
+                {{totalWorkHours}}h total
+              </mat-chip>
+            </mat-card-title>
+            <div class="section-actions">
+              <button mat-raised-button 
+                      color="primary" 
+                      type="button" 
+                      (click)="addWorkBreakup()"
+                      [disabled]="showWorkBreakupForm">
+                <mat-icon>add</mat-icon>
+                Log Work
+              </button>
+            </div>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Existing Work Breakups -->
+            <div class="work-breakups-list" *ngIf="task.workBreakups && task.workBreakups.length > 0">
+              <div *ngFor="let workBreakup of task.workBreakups; let i = index" 
+                   class="breakup-item"
+                   [class.latest]="i === 0">
+                <div class="breakup-header">
+                  <div class="breakup-info">
+                    <mat-icon class="breakup-icon">schedule</mat-icon>
+                    <div class="breakup-details">
+                      <span class="developer-name">{{workBreakup.developer}}</span>
+                      <span class="breakup-date">{{workBreakup.date}}</span>
+                    </div>
+                  </div>
+                  <mat-chip class="hours-chip" color="accent">
+                    {{workBreakup.hours}}h
+                  </mat-chip>
+                </div>
+                <div class="breakup-description">
+                  {{workBreakup.description}}
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" *ngIf="!task.workBreakups || task.workBreakups.length === 0">
+              <mat-icon>work_off</mat-icon>
+              <h4>No work logs yet</h4>
+              <p>Start tracking time spent on this task by adding work logs.</p>
+            </div>
+
+            <!-- Add Work Breakup Form -->
+            <mat-expansion-panel *ngIf="showWorkBreakupForm" 
+                                class="add-form-panel" 
+                                [expanded]="true" 
+                                [disabled]="true">
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon>add</mat-icon>
+                  Add Work Log
+                </mat-panel-title>
+              </mat-expansion-panel-header>
+              
+              <form [formGroup]="workBreakupForm" class="breakup-form">
+                <div class="form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Hours Worked</mat-label>
+                    <input matInput type="number" formControlName="hours" min="0.5" max="24" step="0.5" placeholder="0.5">
+                    <mat-icon matSuffix>schedule</mat-icon>
+                    <mat-error *ngIf="hasError(workBreakupForm, 'hours')">
+                      {{getErrorMessage(workBreakupForm, 'hours')}}
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Work Description</mat-label>
+                  <textarea matInput 
+                           formControlName="description" 
+                           rows="3"
+                           placeholder="Describe what work was completed..."
+                           maxlength="500"></textarea>
+                  <mat-hint align="end">{{workBreakupForm.get('description')?.value?.length || 0}}/500</mat-hint>
+                  <mat-error *ngIf="hasError(workBreakupForm, 'description')">
+                    {{getErrorMessage(workBreakupForm, 'description')}}
+                  </mat-error>
+                </mat-form-field>
+                
+                <div class="form-actions">
+                  <button mat-raised-button 
+                          color="primary" 
+                          type="button"
+                          (click)="saveWorkBreakup()" 
+                          [disabled]="workBreakupForm.invalid">
+                    <mat-icon>save</mat-icon>
+                    Save Work Log
+                  </button>
+                  <button mat-stroked-button 
+                          type="button"
+                          (click)="cancelWorkBreakup()">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </mat-expansion-panel>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Follow-ups Section -->
+        <mat-card class="form-section">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>forum</mat-icon>
+              Comments & Follow-ups
+              <mat-chip [matBadge]="task.followUps?.length || 0" matBadgeOverlap="false">
+                Discussion
+              </mat-chip>
+            </mat-card-title>
+            <div class="section-actions">
+              <button mat-raised-button 
+                      color="accent" 
+                      type="button" 
+                      (click)="addFollowUp()"
+                      [disabled]="showFollowUpForm">
+                <mat-icon>add_comment</mat-icon>
+                Add Comment
+              </button>
+            </div>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Existing Follow-ups -->
+            <div class="follow-ups-list" *ngIf="task.followUps && task.followUps.length > 0">
+              <div *ngFor="let followUp of task.followUps; let i = index" 
+                   class="followup-item"
+                   [class.latest]="i === 0">
+                <div class="followup-header">
+                  <div class="author-info">
+                    <mat-icon class="author-icon">account_circle</mat-icon>
+                    <div class="author-details">
+                      <span class="author-name">{{followUp.author}}</span>
+                      <span class="followup-date">{{followUp.date}}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="followup-content">
+                  {{followUp.comment}}
+                </div>
+                <div class="followup-attachments" *ngIf="followUp.attachments && followUp.attachments.length > 0">
+                  <mat-chip-listbox>
+                    <mat-chip *ngFor="let attachment of followUp.attachments">
+                      <mat-icon matChipAvatar>attachment</mat-icon>
+                      {{attachment}}
+                    </mat-chip>
+                  </mat-chip-listbox>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" *ngIf="!task.followUps || task.followUps.length === 0">
+              <mat-icon>chat_bubble_outline</mat-icon>
+              <h4>No comments yet</h4>
+              <p>Start the conversation by adding a comment or follow-up.</p>
+            </div>
+
+            <!-- Add Follow-up Form -->
+            <mat-expansion-panel *ngIf="showFollowUpForm" 
+                                class="add-form-panel" 
+                                [expanded]="true" 
+                                [disabled]="true">
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon>add_comment</mat-icon>
+                  Add Comment
+                </mat-panel-title>
+              </mat-expansion-panel-header>
+              
+              <form [formGroup]="followUpForm" class="followup-form">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Your Comment</mat-label>
+                  <textarea matInput 
+                           formControlName="comment" 
+                           rows="4"
+                           placeholder="Enter your comment or follow-up..."
+                           maxlength="1000"></textarea>
+                  <mat-hint align="end">{{followUpForm.get('comment')?.value?.length || 0}}/1000</mat-hint>
+                  <mat-error *ngIf="hasError(followUpForm, 'comment')">
+                    {{getErrorMessage(followUpForm, 'comment')}}
+                  </mat-error>
+                </mat-form-field>
+                
+                <div class="form-actions">
+                  <button mat-raised-button 
+                          color="primary" 
+                          type="button"
+                          (click)="saveFollowUp()" 
+                          [disabled]="followUpForm.invalid">
+                    <mat-icon>send</mat-icon>
+                    Post Comment
+                  </button>
+                  <button mat-stroked-button 
+                          type="button"
+                          (click)="cancelFollowUp()">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </mat-expansion-panel>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </form>
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
-    <button mat-stroked-button type="button" (click)="onCancel()">Cancel</button>
-    <button mat-raised-button color="primary" type="submit" [disabled]="taskForm.invalid">
-      <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
-      <span>{{ isEditMode ? 'Save Changes' : 'Create Task' }}</span>
+  <!-- Modal Actions -->
+  <mat-dialog-actions align="end" class="modal-actions" *ngIf="!isLoading">
+    <button mat-stroked-button (click)="closeDialog()" [disabled]="isSaving">
+      Cancel
+    </button>
+    <button mat-raised-button 
+            color="primary" 
+            (click)="saveTask()" 
+            [disabled]="taskForm.invalid || isSaving">
+      <mat-icon *ngIf="isSaving" class="spinning">sync</mat-icon>
+      <mat-icon *ngIf="!isSaving">save</mat-icon>
+      {{isSaving ? 'Saving...' : 'Save Changes'}}
     </button>
   </mat-dialog-actions>
-</form>
+</div>

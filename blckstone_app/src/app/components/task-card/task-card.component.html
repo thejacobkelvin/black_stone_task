@@ -1,27 +1,58 @@
-<mat-card class="task-card" [style.border-left-color]="color" (click)="onCardClicked()">
+<mat-card 
+  class="task-card" 
+  [style.border-left-color]="color"
+  [class.clickable]="clickable"
+  [class.loading]="isLoading"
+  [@cardHover]="cardState"
+  (click)="onClick()"
+  (mouseenter)="onMouseEnter()"
+  (mouseleave)="onMouseLeave()">
   
-    <mat-card-content class="card-content">
-      
-      <div class="card-icon-container">
-        <mat-icon class="card-icon" [style.color]="color">{{ icon }}</mat-icon>
+  <!-- Loading Overlay -->
+  <div class="card-loading-overlay" *ngIf="isLoading">
+    <mat-spinner diameter="30"></mat-spinner>
+  </div>
+
+  <mat-card-content class="card-content">
+    <!-- Card Header -->
+    <div class="card-header">
+      <div class="icon-section">
+        <mat-icon [style.color]="color" class="card-icon">{{icon}}</mat-icon>
       </div>
       
-      <div class="card-details">
-        <div class="card-title">{{ title }}</div>
-        <div class="card-count">{{ count }}</div>
-        <div class="card-description">{{ description }}</div>
+      <div class="count-section">
+        <span class="card-count" [style.color]="color">{{count}}</span>
+        
+        <!-- Trend Indicator -->
+        <div class="trend-indicator" *ngIf="showTrend && trend !== undefined" [@trendAnimation]>
+          <mat-icon 
+            class="trend-icon" 
+            [style.color]="trendColor"
+            [matTooltip]="trendText">
+            {{trendIcon}}
+          </mat-icon>
+          <span class="trend-value" [style.color]="trendColor">
+            {{trend > 0 ? '+' : ''}}{{trend}}%
+          </span>
+        </div>
       </div>
-      
-    </mat-card-content>
-    
-    <mat-card-footer class="card-footer">
-      <div class="trend-indicator" [ngClass]="{'positive-trend': trend >= 0, 'negative-trend': trend < 0}">
-        <mat-icon class="trend-icon">
-          {{ trend >= 0 ? 'trending_up' : 'trending_down' }}
-        </mat-icon>
-        <span class="trend-value">{{ trend >= 0 ? '+' : '' }}{{ trend }}%</span>
-        <span class="trend-text">vs last period</span>
-      </div>
-    </mat-card-footer>
-  
-  </mat-card>
+    </div>
+
+    <!-- Card Body -->
+    <div class="card-body">
+      <h3 class="card-title" [matTooltip]="title">{{title}}</h3>
+      <p class="card-description" *ngIf="description" [matTooltip]="description">
+        {{description}}
+      </p>
+    </div>
+
+    <!-- Card Footer -->
+    <div class="card-footer" *ngIf="clickable">
+      <mat-icon class="action-icon">arrow_forward</mat-icon>
+      <span class="action-text">Click to filter</span>
+    </div>
+  </mat-card-content>
+
+  <!-- Card Accent Line -->
+  <div class="card-accent" [style.background-color]="color"></div>
+</mat-card>

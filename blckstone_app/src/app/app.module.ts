@@ -24,6 +24,8 @@ import { AgGridModule } from 'ag-grid-angular';
   import { MatTooltipModule } from '@angular/material/tooltip';
   import { MatDividerModule } from '@angular/material/divider';
   import { MatCheckboxModule } from '@angular/material/checkbox';
+  import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatExpansionModule } from '@angular/material/expansion';
 
 
 
@@ -72,7 +74,9 @@ import {  EditButtonRenderer } from './components/edit-button/edit-button.compon
     MatTooltipModule,   
     MatDividerModule,
     MatCheckboxModule ,
-    AgGridModule
+    AgGridModule,
+    MatProgressBarModule,
+    MatExpansionModule,
   ],
   providers: [],
   bootstrap: [AppComponent]
